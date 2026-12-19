@@ -1,0 +1,4 @@
+uint8 device_id
+uint8 kind
+float32 value
+@sealed

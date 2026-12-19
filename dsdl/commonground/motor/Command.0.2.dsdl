@@ -1,0 +1,5 @@
+# One addressed node; ownership metadata applies to the whole batch.
+uint8 destination_node_id
+uint64 generation
+Target.0.1[<=16] motors
+@sealed

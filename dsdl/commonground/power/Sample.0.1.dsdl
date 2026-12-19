@@ -1,0 +1,9 @@
+uint8 VALID_VOLTAGE = 1
+uint8 VALID_CURRENT = 2
+uint8 VALID_ENABLED = 4
+uint8 device_id
+uint8 valid
+float32 voltage_v
+float32 current_a
+bool enabled
+@sealed

@@ -1,0 +1,18 @@
+{
+  "interface": "vcan0",
+  "primary": 0,
+  "backup": 20,
+  "required_controlled_nodes": [12, 13],
+  "virtual_command_timeout_ms": 250,
+  "virtual_activation_timeout_ms": 2000,
+  "virtual_primary_loss_observation_ms": 500,
+  "nodes": [
+    {"id": 0, "name": "controller"},
+    {"id": 10, "name": "imu", "devices": [{"id": 1, "name": "imu", "profile": "imu"}]},
+    {"id": 12, "name": "so101_arm", "devices": [{"id": 1, "name": "shoulder_pan", "profile": "motor"}, {"id": 2, "name": "shoulder_lift", "profile": "motor"}, {"id": 3, "name": "elbow", "profile": "motor"}, {"id": 4, "name": "wrist_flex", "profile": "motor"}, {"id": 5, "name": "wrist_roll", "profile": "motor"}, {"id": 6, "name": "gripper", "profile": "motor"}]},
+    {"id": 13, "name": "drive", "devices": [{"id": 1, "name": "left_wheel", "profile": "motor"}, {"id": 2, "name": "right_wheel", "profile": "motor"}]},
+    {"id": 14, "name": "hub", "devices": [{"id": 1, "name": "main_battery", "profile": "battery"}, {"id": 2, "name": "compute_rail", "profile": "power"}]},
+    {"id": 15, "name": "lighting"},
+    {"id": 20, "name": "supervisor"}
+  ]
+}

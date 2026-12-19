@@ -1,0 +1,6 @@
+importlib_resources==7.1.0
+numpy==2.5.5
+nunavut==2.3.1
+pycyphal==1.27.1
+pydsdl==1.25.0
+PyYAML==6.0.5

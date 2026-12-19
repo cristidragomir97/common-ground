@@ -1,0 +1,5 @@
+uint8 device_id
+uint8 mode
+# Units depend on mode; see specification. No NaN or infinity.
+float32 value
+@sealed

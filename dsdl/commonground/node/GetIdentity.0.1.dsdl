@@ -1,0 +1,9 @@
+@sealed
+---
+Result.0.1 result
+uint8[16] logical_uuid
+uint8[<=48] friendly_name
+uint8 device_count
+uint8 backup_node_id
+bool requires_controller
+@sealed

@@ -1,0 +1,5 @@
+# code 0 = no fault; 1..255 runtime; >=256 profile-specific.
+uint16 code
+uint8 device_id
+uint32 detail
+@sealed

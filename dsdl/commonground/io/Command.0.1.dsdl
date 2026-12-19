@@ -1,0 +1,4 @@
+uint8 destination_node_id
+uint64 generation
+Target.0.1[<=8] channels
+@sealed

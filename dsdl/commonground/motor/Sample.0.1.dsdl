@@ -1,0 +1,23 @@
+uint8 DISABLED = 0
+uint8 POSITION = 1
+uint8 VELOCITY = 2
+uint8 CURRENT = 3
+uint8 TORQUE = 4
+uint8 DUTY = 5
+uint8 BRAKE = 6
+uint16 VALID_POSITION = 1
+uint16 VALID_VELOCITY = 2
+uint16 VALID_CURRENT = 4
+uint16 VALID_TORQUE = 8
+uint16 VALID_VOLTAGE = 16
+uint16 VALID_TEMPERATURE = 32
+uint8 device_id
+uint8 mode
+uint16 valid
+float32 position_rad
+float32 velocity_rad_s
+float32 current_a
+float32 torque_nm
+float32 voltage_v
+float32 temperature_k
+@sealed

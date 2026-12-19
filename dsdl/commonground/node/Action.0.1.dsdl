@@ -1,0 +1,11 @@
+uint8 ACTIVATE = 1
+uint8 DEACTIVATE = 2
+uint8 RECOVER = 3
+uint8 operation
+uint64 boot_nonce
+uint64 generation
+@sealed
+---
+Result.0.1 result
+Status.0.1 status
+@sealed

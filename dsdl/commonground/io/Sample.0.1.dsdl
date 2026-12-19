@@ -1,0 +1,8 @@
+uint8 DIGITAL = 1
+uint8 ANALOG_VOLTAGE = 2
+uint8 ANALOG_NORMALIZED = 3
+uint8 device_id
+uint8 kind
+bool valid
+float32 value
+@sealed

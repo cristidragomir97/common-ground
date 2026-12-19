@@ -1,0 +1,14 @@
+uint8 INITIALIZING = 0
+uint8 READY = 1
+uint8 ACTIVE = 2
+uint8 RESTARTING = 3
+uint8 FAULT = 4
+uint8 MAINTENANCE = 5
+uint8 NO_OWNER = 255
+uint8 state
+uint8 owner_node_id
+uint64 generation
+uint64 boot_nonce
+bool quiescent
+Fault.0.1 fault
+@sealed

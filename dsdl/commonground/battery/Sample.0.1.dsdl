@@ -1,0 +1,17 @@
+uint16 VALID_VOLTAGE = 1
+uint16 VALID_CURRENT = 2
+uint16 VALID_SOC = 4
+uint16 VALID_TEMPERATURE = 8
+uint16 VALID_CELLS = 16
+uint16 VALID_DISCHARGE_ALLOWED = 32
+uint16 VALID_CHARGE_ALLOWED = 64
+uint8 device_id
+uint16 valid
+float32 voltage_v
+float32 current_a
+float32 state_of_charge
+float32 temperature_k
+bool discharge_allowed
+bool charge_allowed
+float32[<=32] cell_voltage_v
+@sealed

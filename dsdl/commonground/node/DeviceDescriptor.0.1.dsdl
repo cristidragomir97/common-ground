@@ -1,0 +1,10 @@
+uint8 MOTOR = 1
+uint8 IMU = 2
+uint8 BATTERY = 3
+uint8 POWER = 4
+uint8 IO = 5
+uint8 device_id
+uint8 profile
+uint32 capabilities
+uint8[<=48] friendly_name
+@sealed

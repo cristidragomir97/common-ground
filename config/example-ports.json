@@ -1,0 +1,19 @@
+{
+  "profile": "commonground-v0.4-example",
+  "subjects": {
+    "node.status": 1000,
+    "motor.state": 1010,
+    "motor.command": 1011,
+    "imu.state": 1020,
+    "battery.state": 1030,
+    "power.state": 1040,
+    "io.state": 1050,
+    "io.command": 1051
+  },
+  "services": {
+    "node.get_identity": 100,
+    "node.get_device": 101,
+    "node.authority": 102,
+    "node.action": 103
+  }
+}

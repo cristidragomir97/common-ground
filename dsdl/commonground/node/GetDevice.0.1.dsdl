@@ -1,0 +1,7 @@
+# Enumerate by index 0..device_count-1; independent of device ID.
+uint8 index
+@sealed
+---
+Result.0.1 result
+DeviceDescriptor.0.1 device
+@sealed
