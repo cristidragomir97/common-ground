@@ -4,11 +4,19 @@ export type Template = {
   kind: Profile
   title: string
   description: string
-  field: string
-  initial: number
 }
-export type Subdevice = { id: number; name: string; type: string }
+export type Subdevice = { id: number; name: string; type: string; caps: number }
 export type Device = {
+  role: 'lab' | 'managed' | 'remote'
+  lifecycle: string
+  rate: number
+  controller?: boolean
+  heartbeat?: number
+  owner?: number
+  owned?: boolean
+  deactivated?: boolean
+  telemetry: Record<string, any>
+  preview: Record<string, any>
   subdevices: Subdevice[]
   uid: string
   id: number
@@ -37,12 +45,20 @@ export type CatalogItem = {
   fields: Record<string, number>
   motion?: boolean
 }
-export type Motor = { id: number; position: number; velocity: number }
+export type Motor = {
+  id: number
+  position: number
+  velocity: number
+  minimum: number
+  maximum: number
+}
 export type Payload = {
   subject: string
   interface: string
   source: number
+  generation?: string
   target?: number
+  frequency_hz?: number
   mode?: string
   motors?: Motor[]
   values?: Record<string, number>
@@ -50,6 +66,8 @@ export type Payload = {
 export type EventItem = { time: string; text: string; warning?: boolean }
 export type Bus = {
   name: string
+  mode: string
+  periodic: number[]
   virtual: boolean
   nodes: Device[]
   events: EventItem[]
@@ -69,24 +87,26 @@ export type Bus = {
 export type Action = 'Start' | 'Stop' | 'Restart' | 'Delete'
 export type Session = { welcome: string; execute: (line: string) => string }
 export interface Source {
+  connected: boolean
+  error: string
+  listen: (uid: string, fn: (line: string) => void) => () => void
   templates: Template[]
   catalog: CatalogItem[]
-  motors: Motor[]
   buses: Bus[]
   current: Bus
   periodic: boolean
   subscribe: (listener: () => void) => () => void
   select: (name: string) => void
-  addBus: (name: string, virtual: boolean) => void
+  addBus: (name: string) => void
   removeBus: () => void
-  spawn: (kind: Profile, at?: Point) => Device
+  spawn: (kind: Profile, at?: Point) => Promise<string>
   move: (uid: string, p: Point) => void
-  save: (d: Device) => void
+  save: (d: Device) => Promise<string>
   act: (uid: string, a: Action) => void
   terminal: (uid: string) => Session
   capture: (live: boolean) => void
   clear: () => void
   send: (payload: Payload, rate: number) => void
-  stop: () => void
+  stop: (peer: number) => void
   clearHistory: () => void
 }

@@ -1,5 +1,5 @@
 import { Box, Cpu, Crosshair, Lightbulb, Zap, Search, X, ChevronDown } from 'lucide-react'
-import type { Profile, Source } from '../data/source'
+import type { Device, Profile, Source } from '../data/source'
 import type { ReactNode, SelectHTMLAttributes } from 'react'
 export function Icon({ kind, size = 26 }: { kind: Profile | 'arm'; size?: number }) {
   if (kind === 'arm' || kind === 'motor')
@@ -24,7 +24,9 @@ export function Icon({ kind, size = 26 }: { kind: Profile | 'arm'; size?: number
         )}
       </svg>
     )
-  const Glyph = { controller: Cpu, imu: Crosshair, light: Lightbulb, power: Zap, generic: Box }[kind]
+  const Glyph = { controller: Cpu, imu: Crosshair, light: Lightbulb, power: Zap, generic: Box }[
+    kind
+  ]
   return <Glyph size={size} strokeWidth={1.5} />
 }
 export function SearchBox({
@@ -82,7 +84,7 @@ export function Chart({ series, max }: { series: number[]; max: number }) {
       className="chart"
       viewBox="0 0 600 100"
       preserveAspectRatio="none"
-      aria-label="Illustrative traffic trend"
+      aria-label="Traffic trend"
     >
       <polygon points={'0,100 ' + line + ' 600,100'} fill="#ffffff08" />
       <polyline
@@ -121,5 +123,27 @@ export function Modal({
         {children}
       </section>
     </div>
+  )
+}
+
+export function StatusLight({ node }: { node: Device }) {
+  const ready = node.kind === 'motor' && node.lifecycle === 'READY'
+  const state = ready
+    ? node.owner === 255
+      ? 'Released'
+      : node.deactivated
+        ? 'Deactivated'
+        : 'Acquired'
+    : node.lifecycle === 'ACTIVE'
+      ? 'Active'
+      : node.lifecycle
+  return (
+    <span className="pill" data-state={state} title={node.lifecycle}>
+      <i aria-hidden="true" />
+      {state}
+      {node.role === 'lab' && node.id === 0
+        ? ' · ' + (node.preview.owned?.length ?? 0) + ' owned'
+        : ''}
+    </span>
   )
 }

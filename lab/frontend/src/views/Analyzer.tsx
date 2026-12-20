@@ -5,7 +5,7 @@ import type { Source, Frame } from '../data/source'
 
 function exportRows(rows: Frame[]) {
   const csv = [
-    ['Time', 'CAN ID', 'Source', 'Kind', 'Subject', 'Length', 'Raw fixture'],
+    ['Time', 'CAN ID', 'Source', 'Kind', 'Subject', 'Length', 'Raw bytes'],
     ...rows.map((r) => [r.time, r.id, r.source, r.kind, r.subject, r.hex.length, r.hex.join(' ')]),
   ]
   const url = URL.createObjectURL(
@@ -15,7 +15,7 @@ function exportRows(rows: Frame[]) {
   )
   const a = document.createElement('a')
   a.href = url
-  a.download = 'lab-mock-frames.csv'
+  a.download = 'bento-frames.csv'
   a.click()
   URL.revokeObjectURL(url)
 }
@@ -38,14 +38,14 @@ function Inspector({ r, raw }: { r: Frame; raw: boolean }) {
         <section>
           <h3>{r.subject}</h3>
           <p>
-            Illustrative decoded transfer · #{r.source} {r.name}
+            Transfer · #{r.source} {r.name}
           </p>
           <div className="boxed">
             <table>
               <thead>
                 <tr>
                   <th>Field</th>
-                  <th>Type</th>
+
                   <th>Value</th>
                 </tr>
               </thead>
@@ -53,7 +53,6 @@ function Inspector({ r, raw }: { r: Frame; raw: boolean }) {
                 {Object.entries(r.fields).map(([field, value]) => (
                   <tr key={field}>
                     <td>{field}</td>
-                    <td>{/^[-−\d]/.test(value) ? 'float32' : 'string'}</td>
                     <td>{value}</td>
                   </tr>
                 ))}
@@ -68,7 +67,9 @@ function Inspector({ r, raw }: { r: Frame; raw: boolean }) {
           {Array.from(
             { length: Math.ceil(r.hex.length / 8) },
             (_, i) =>
-              (i * 8).toString(16).padStart(4, '0') + ':  ' + r.hex.slice(i * 8, i * 8 + 8).join(' '),
+              (i * 8).toString(16).padStart(4, '0') +
+              ':  ' +
+              r.hex.slice(i * 8, i * 8 + 8).join(' '),
           ).join('\n')}
         </pre>
       </section>
@@ -84,7 +85,7 @@ function Inspector({ r, raw }: { r: Frame; raw: boolean }) {
             '\nTimestamp : ' +
             r.time}
         </pre>
-        <p>Mock bytes and decoded values are separate examples. No frame decoding or reassembly.</p>
+        <p>Multi-frame transfers decode on the final frame.</p>
       </section>
     </aside>
   )
@@ -98,6 +99,7 @@ export function Analyzer({ s }: { s: Source }) {
     [selected, select] = useState(1)
   const rows = b.frames.filter(
     (r) =>
+      (raw || !r.fields.fragment) &&
       (node === '' || String(r.source) === node) &&
       [r.name, r.id, r.subject, r.kind, '#' + r.source]
         .join(' ')
@@ -169,11 +171,13 @@ export function Analyzer({ s }: { s: Source }) {
             </Select>
             <Select aria-label="Filter nodes" value={node} onChange={(e) => filter(e.target.value)}>
               <option value="">All nodes</option>
-              {b.nodes.map((n) => (
-                <option key={n.uid} value={n.id}>
-                  #{n.id} {n.name}
-                </option>
-              ))}
+              {b.nodes
+                .filter((n) => n.id >= 0)
+                .map((n) => (
+                  <option key={n.uid} value={n.id}>
+                    #{n.id} {n.name}
+                  </option>
+                ))}
             </Select>
           </div>
           <div className="scroll">
@@ -185,7 +189,7 @@ export function Analyzer({ s }: { s: Source }) {
                     'CAN ID',
                     'Source',
                     'Transfer',
-                    raw ? 'Raw hex · fixture' : 'Subject / type',
+                    raw ? 'Raw hex' : 'Subject / type',
                     'Len',
                   ].map((t) => (
                     <th key={t}>{t}</th>
@@ -218,7 +222,7 @@ export function Analyzer({ s }: { s: Source }) {
               <div className="empty">
                 {b.frames.length
                   ? 'No matching frames'
-                  : 'Capture empty · Resume to collect mock frames'}
+                  : 'Capture empty · Resume to collect frames'}
               </div>
             )}
           </div>

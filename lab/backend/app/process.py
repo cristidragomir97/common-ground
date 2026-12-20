@@ -1,18 +1,22 @@
 """Managed local children. Launch only bundled entrypoints with server-owned paths."""
+
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 from virtual_nodes.common import save
-from virtual_nodes.motor import MotorBank
 from virtual_nodes.imu import Imu
+from virtual_nodes.motor import MotorBank
 
 LAB = Path(__file__).resolve().parents[2]
 MODELS = {"motor": MotorBank, "imu": Imu}
-GALLERY = {k: json.loads((LAB/"virtual_nodes"/k/"manifest.json").read_text()) for k in MODELS}
+GALLERY = {
+    k: json.loads((LAB / "virtual_nodes" / k / "manifest.json").read_text())
+    for k in MODELS
+}
 
 
 class Child:
@@ -29,10 +33,25 @@ class Child:
         save(self.path, config)
         read, write = os.pipe()
         try:
-            self.p = subprocess.Popen([sys.executable, "-m", GALLERY[self.kind]["entrypoint"],
-                "--config", str(self.path), "--interface", self.interface, "--preview-fd", str(write)],
-                cwd=LAB, pass_fds=(write,), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                stderr=subprocess.STDOUT, bufsize=0)
+            self.p = subprocess.Popen(
+                [
+                    sys.executable,
+                    "-m",
+                    GALLERY[self.kind]["entrypoint"],
+                    "--config",
+                    str(self.path),
+                    "--interface",
+                    self.interface,
+                    "--preview-fd",
+                    str(write),
+                ],
+                cwd=LAB,
+                pass_fds=(write,),
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                bufsize=0,
+            )
         except Exception:
             os.close(read)
             raise
@@ -47,7 +66,7 @@ class Child:
     def send(self, line):
         if not self.p or self.p.poll() is not None:
             raise ValueError("Start this node first")
-        self.p.stdin.write((line+"\n").encode())
+        self.p.stdin.write((line + "\n").encode())
 
     def poll(self, output):
         if not self.p:
@@ -57,7 +76,7 @@ class Child:
                 chunk = os.read(fd, 16384)
             except BlockingIOError:
                 continue
-            lines = (self.buffers[fd]+chunk).split(b"\n")
+            lines = (self.buffers[fd] + chunk).split(b"\n")
             self.buffers[fd] = lines.pop()[-8192:]
             for line in lines:
                 if fd == self.preview_fd:
@@ -73,7 +92,7 @@ class Child:
         if self.p:
             self.p.terminate()
             try:
-                self.p.wait(.3)
+                self.p.wait(0.3)
             except subprocess.TimeoutExpired:
                 self.p.kill()
                 self.p.wait()

@@ -20,6 +20,7 @@ class Controller(VirtualNode):
         self.inventory = {}
         self.pending = {}
         self.grants = {}
+        self.deactivated = set()
         self.patterns = {}
 
     def attach(self, bus):
@@ -39,11 +40,13 @@ class Controller(VirtualNode):
     def forget(self, peer):
         self.patterns.pop(peer, None)
         self.grants.pop(peer, None)
+        self.deactivated.discard(peer)
 
     def invalidate(self):
         self.pending.clear()
         self.patterns.clear()
         self.grants.clear()
+        self.deactivated.clear()
 
     def send(self, peer, port, **fields):
         tid = self.bus.request(peer, port, **fields)
@@ -88,6 +91,10 @@ class Controller(VirtualNode):
             if status.owner_node_id == 0 and status.boot_nonce == fields["boot_nonce"] and (
                     status.generation == fields["generation"]):
                 self.grants[peer] = status.boot_nonce, status.generation
+                if port == ACTION and fields["operation"] == node.Action_0_1.Request.DEACTIVATE:
+                    self.deactivated.add(peer)
+                else:
+                    self.deactivated.discard(peer)
                 if status.state == status.ACTIVE:
                     self.patterns[peer] = ("stop",)
             else:
@@ -155,14 +162,21 @@ class Controller(VirtualNode):
         """Publish the confirmed active bank's current targets once."""
         pattern = self.patterns[peer]
         mode, value = 0, 0
-        if pattern[0] == "sine":
-            mode, value = 1, pattern[1] * math.sin(math.tau * pattern[2] * (now-pattern[3]))
+        if pattern[0] in ("sine", "sweep"):
+            wave = math.sin(math.tau * pattern[2] * (now-pattern[3]))
+            if pattern[0] == "sine":
+                mode, value = 1, pattern[1] * wave
         elif pattern[0] in ("position", "velocity"):
             mode, value = (1 if pattern[0] == "position" else 2), pattern[1]
         targets = []
         for device in self.inventory[peer]["devices"]:
             if pattern[0] == "manual":
                 mode, value = pattern[1].get(device, (0, 0))
+            elif pattern[0] == "sweep":
+                mode, value = 0, 0
+                if device in pattern[1]:
+                    low, high = pattern[1][device]
+                    mode, value = 1, low + (high-low) * (1+wave) / 2
             targets.append(motor.Target_0_1(device_id=device, mode=mode, value=value))
         self.bus.publish(motor.Command_0_2(destination_node_id=peer,
                          generation=self.grants[peer][1], motors=targets), ttl_us=50000)

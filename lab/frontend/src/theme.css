@@ -260,13 +260,6 @@ header {
   height: 2.65rem;
   margin-left: -0.35rem;
 }
-.brand span,
-.brand b {
-  font-weight: 400;
-}
-.brand span {
-  color: #a5a5a5;
-}
 nav {
   height: 100%;
   gap: 0.85rem;
@@ -1711,6 +1704,28 @@ button.member-count {
 }
 
 /* Actions use the same colors on cards, menus and the properties panel. */
+[data-action='Acquire'],
+[data-state='Acquired'] {
+  --action: #94bcf3;
+}
+[data-action='Release'],
+[data-state='Released'],
+[data-state='Monitor'],
+[data-state='Stale'] {
+  --action: #b6bcc5;
+}
+[data-state='FAULT'] {
+  --action: #ed8e8e;
+}
+[data-action='Deactivate'],
+[data-state='Deactivated'],
+[data-state='MAINTENANCE'],
+[data-state='Checking'] {
+  --action: #e6b96f;
+}
+[data-action='Activate'],
+[data-state='Active'],
+[data-state='Controller'],
 [data-action='Start'],
 [data-state='Operational'] {
   --action: #82cca1;
@@ -1738,6 +1753,7 @@ button.member-count {
 button[data-action] {
   color: var(--action);
 }
+.detail .authority button[data-action],
 .detail .actions button[data-action],
 .transmit button[data-action] {
   border-color: color-mix(in srgb, var(--action) 36%, transparent);
@@ -1760,4 +1776,121 @@ button[data-action]:hover:not(:disabled) {
   background: #263446;
   color: #899db7;
   opacity: 1;
+}
+
+.lab-alert {
+  position: fixed;
+  z-index: 99;
+  top: 4.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #291f1d;
+  border: 1px solid #975341;
+  padding: 0.8rem 1rem;
+}
+.authority {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+.detail form,
+.monitor {
+  overflow: auto;
+  min-height: 0;
+}
+.monitor {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+  align-content: start;
+}
+.monitor .row {
+  font-size: 0.84rem;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.monitor pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.84rem;
+  color: #aaa;
+}
+.detail .tabs button {
+  padding: 0.4rem;
+  font-size: 0.9rem;
+}
+.card-members .reading {
+  margin-left: auto;
+  color: #aaa;
+  font-size: 0.8rem;
+}
+.inspector td {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.card-members .reading {
+  padding-right: 0.9rem;
+}
+.card-members .reading {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.trace {
+  padding: 0.6rem 0;
+}
+.trace svg {
+  width: 100%;
+  margin-top: 0.6rem;
+  background: #111;
+}
+.trace code:nth-child(1) {
+  color: #9dcced;
+}
+.trace code:nth-child(2) {
+  color: #8bc9aa;
+}
+.trace code:nth-child(3) {
+  color: #eead82;
+}
+.sender-tabs {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  min-width: 0;
+}
+.sender-tabs button {
+  white-space: nowrap;
+  flex: none;
+  color: #bdbdbd;
+}
+.sender-tabs button[aria-pressed='true'] {
+  color: var(--profile);
+  border-color: currentColor;
+}
+.sender-tabs span {
+  color: #82cca1;
+  font-size: 0.8rem;
+}
+.composer .page-title h1 {
+  flex: none;
+}
+
+.stat .capacity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0.65rem 0;
+  color: var(--muted);
+}
+.capacity .select {
+  width: 8.5rem;
+}
+.capacity select {
+  height: 2rem;
+  font-size: 0.9rem;
+}
+.stat b.over-capacity {
+  color: #f39960;
 }

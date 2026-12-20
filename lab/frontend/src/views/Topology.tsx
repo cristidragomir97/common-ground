@@ -1,3 +1,5 @@
+import { StatusLight } from '../components/ui'
+import { Reading } from '../components/Telemetry'
 import {
   cardWidth,
   cardHeight,
@@ -42,7 +44,9 @@ type CardData = {
   act: (action: Action) => void
   details: () => void
 }
-function Card({ data: { n, chosen, virtual, act, details, folded, fold } }: NodeProps<Node<CardData>>) {
+function Card({
+  data: { n, chosen, virtual, act, details, folded, fold },
+}: NodeProps<Node<CardData>>) {
   const running = n.state === 'Operational' || n.state === 'Restarting'
   const toggle = running ? 'Stop' : 'Start'
   return (
@@ -51,7 +55,7 @@ function Card({ data: { n, chosen, virtual, act, details, folded, fold } }: Node
         <Icon size={30} kind={n.kind === 'motor' && n.name === 'Arm' ? 'arm' : n.kind} />
         <div>
           <strong>
-            #{n.id}
+            {n.id < 0 ? 'LAB' : '#' + n.id}
             {n.subdevices.length > 0 && (
               <button
                 type="button"
@@ -72,10 +76,7 @@ function Card({ data: { n, chosen, virtual, act, details, folded, fold } }: Node
           <div className="node-name" title={n.name}>
             {n.name}
           </div>
-          <span className="pill" data-state={n.state}>
-            <i />
-            {n.state}
-          </span>
+          <StatusLight node={n} />
         </div>
         <div className="node-actions nodrag nopan" onClick={(e) => e.stopPropagation()}>
           {virtual && (
@@ -100,17 +101,27 @@ function Card({ data: { n, chosen, virtual, act, details, folded, fold } }: Node
               </button>
             </>
           )}
-          <button type="button" title="Details" aria-label={'Details for ' + n.name} onClick={details}>
+          <button
+            type="button"
+            title="Details"
+            aria-label={'Details for ' + n.name}
+            onClick={details}
+          >
             <Info />
           </button>
         </div>
       </div>
       {!folded && n.subdevices.length > 0 && (
-        <ul className="card-members nowheel" aria-label={n.name + ' subdevices'} data-profile={n.kind}>
+        <ul
+          className="card-members nowheel"
+          aria-label={n.name + ' subdevices'}
+          data-profile={n.kind}
+        >
           {n.subdevices.map((child) => (
             <li key={child.id}>
               <span>#{child.id}</span>
               {child.name}
+              <Reading node={n} id={child.id} />
             </li>
           ))}
         </ul>
@@ -119,10 +130,21 @@ function Card({ data: { n, chosen, virtual, act, details, folded, fold } }: Node
   )
 }
 const nodeTypes = { card: Card }
+const bitrates = [0.125, 0.25, 0.5, 1, 2, 4, 5, 8]
+
 function Overview({ s }: Props) {
   const [all, show] = useState(false)
   const b = s.current,
     m = b.metrics
+  const preference = 'bento.lab.capacity.' + b.name
+  const [mbps, setMbps] = useState(() => {
+    const saved = Number(localStorage.getItem(preference))
+    return bitrates.includes(saved) ? saved : 1
+  })
+  // Capture reports demand relative to 1 Mbps. Rescale past samples too.
+  const trend = m.trend.map((value) => value / mbps)
+  const load = m.load / mbps
+  const scale = Math.max(100, Math.ceil(Math.max(...trend) / 100) * 100)
   const events = b.events.map((e, i) => (
     <div className="event" key={i}>
       <i className={e.warning ? 'warn' : ''} />
@@ -147,16 +169,37 @@ function Overview({ s }: Props) {
         </div>
         <div className="stat">
           <div>
-            Estimated load<b>{m.load}%</b>
+            Estimated load<b className={load > 100 ? 'over-capacity' : ''}>{load.toFixed(2)}%</b>
           </div>
-          <p>Illustrative wire load</p>
+          <label className="capacity">
+            Max bitrate
+            <Select
+              value={mbps}
+              onChange={(e) => {
+                const next = Number(e.target.value)
+                setMbps(next)
+                localStorage.setItem(preference, String(next))
+              }}
+            >
+              {bitrates.map((rate) => (
+                <option key={rate} value={rate}>
+                  {rate < 1 ? rate * 1000 + ' kbps' : rate + ' Mbps'}
+                </option>
+              ))}
+            </Select>
+          </label>
+          <p>
+            {load > 100
+              ? 'Demand exceeds selected capacity'
+              : 'Estimated traffic · ' + (m.load / 100).toFixed(3) + ' Mbps'}
+          </p>
           <div className="plot">
             <div>
               {[100, 75, 50, 25, 0].map((t) => (
-                <span key={t}>{t}%</span>
+                <span key={t}>{(t * scale) / 100}%</span>
               ))}
             </div>
-            <Chart series={m.trend} max={100} />
+            <Chart series={trend} max={scale} />
           </div>
           <div className="scale">
             <span>−60 s</span>
@@ -196,10 +239,18 @@ function Overview({ s }: Props) {
 }
 function Interfaces({ s, close }: { s: Source; close: () => void }) {
   const [name, set] = useState(''),
-    [mode, choose] = useState('Virtual'),
+    [available, setAvailable] = useState<{ name: string; virtual: boolean; attached: boolean }[]>(
+      [],
+    ),
     [err, fail] = useState('')
+  useEffect(() => {
+    fetch('/api/interfaces')
+      .then((r) => r.json())
+      .then(setAvailable)
+      .catch(() => fail('Cannot list interfaces'))
+  }, [])
   return (
-    <Modal title="Mock interfaces" close={close}>
+    <Modal title="CAN interfaces" close={close}>
       {s.buses.map((b) => (
         <div className="row interface" key={b.name}>
           <span>
@@ -227,7 +278,7 @@ function Interfaces({ s, close }: { s: Source; close: () => void }) {
         onSubmit={(e) => {
           e.preventDefault()
           try {
-            s.addBus(name.trim(), mode === 'Virtual')
+            s.addBus(name.trim())
             close()
           } catch (err) {
             fail((err as Error).message)
@@ -235,16 +286,19 @@ function Interfaces({ s, close }: { s: Source; close: () => void }) {
         }}
       >
         <label>
-          Interface name
-          <input placeholder="e.g. vcan1" value={name} onChange={(e) => set(e.target.value)} required />
-        </label>
-        <label>
-          Type
-          <Select value={mode} onChange={(e) => choose(e.target.value)}>
-            <option>Virtual</option>
-            <option>Physical</option>
+          Available interfaces
+          <Select value={name} onChange={(e) => set(e.target.value)} required>
+            <option value="">Select a CAN interface</option>
+            {available
+              .filter((x) => !x.attached)
+              .map((x) => (
+                <option key={x.name} value={x.name}>
+                  {x.name} · {x.virtual ? 'Virtual' : 'Monitor only'}
+                </option>
+              ))}
           </Select>
         </label>
+        {!available.some((x) => !x.attached) && <small>No other active CAN interfaces.</small>}
         {err && <div role="alert">{err}</div>}
         <button className="primary">
           <Plus />
@@ -254,7 +308,11 @@ function Interfaces({ s, close }: { s: Source; close: () => void }) {
     </Modal>
   )
 }
-function Gallery({ s, spawn, close }: Props & { spawn: (kind: Profile) => void; close: () => void }) {
+function Gallery({
+  s,
+  spawn,
+  close,
+}: Props & { spawn: (kind: Profile) => void; close: () => void }) {
   const [search, query] = useState('')
   const templates = s.templates.filter((t) =>
     t.title.toLowerCase().includes(search.trim().toLowerCase()),
@@ -287,7 +345,9 @@ function Gallery({ s, spawn, close }: Props & { spawn: (kind: Profile) => void; 
           </button>
         ))}
       </div>
-      <small>{templates.length ? 'Click to add or drag onto the canvas.' : 'No matching nodes.'}</small>
+      <small>
+        {templates.length ? 'Click to add or drag onto the canvas.' : 'No matching nodes.'}
+      </small>
     </section>
   )
 }
@@ -339,7 +399,12 @@ function Workspace({ s }: Props) {
     }
     flow.setViewport({
       x: offset(el.clientWidth, left, right, (focus?.position.x ?? 0) + cardWidth / 2),
-      y: offset(h - 50, top, bottom, focus ? cardY(focus) + cardHeight / 2 + listHeight(focus) / 2 : 0),
+      y: offset(
+        h - 50,
+        top,
+        bottom,
+        focus ? cardY(focus) + cardHeight / 2 + listHeight(focus) / 2 : 0,
+      ),
       zoom: z,
     })
   }
@@ -367,18 +432,22 @@ function Workspace({ s }: Props) {
       o.disconnect()
       window.removeEventListener('keydown', escape)
     }
-  }, [current, manage, gallery, context, heights])
+  }, [current?.uid, manage, gallery, context, heights])
   const open = (uid: string) => {
     toggle(false)
     select(uid)
     menu(undefined)
   }
   const spawn = (kind: Profile, p?: Point) => {
-    if (b.virtual && b.nodes.length < 128) open(s.spawn(kind, p).uid)
+    if (b.virtual && b.nodes.length < 128)
+      void s.spawn(kind, p).then((uid) => {
+        if (uid) open(uid)
+      })
   }
   const nodes: Node<CardData>[] = b.nodes.map((n) => ({
     id: n.uid,
     type: 'card',
+    draggable: n.role !== 'remote',
     position: { x: n.position.x, y: cardY(n) },
     width: cardWidth,
     height: cardHeight + listHeight(n),
@@ -394,7 +463,7 @@ function Workspace({ s }: Props) {
           return next
         }),
       chosen: n === current,
-      virtual: b.virtual,
+      virtual: n.role === 'managed',
       act: (action) => s.act(n.uid, action),
       details: () => open(n.uid),
     },
@@ -431,7 +500,7 @@ function Workspace({ s }: Props) {
               <Info />
               {b.virtual
                 ? 'Physical arbitration unavailable on vcan'
-                : 'Discovered mock nodes · Read-only'}
+                : 'Discovered nodes · Read-only'}
             </p>
           </div>
           <div className="inline">
@@ -467,7 +536,7 @@ function Workspace({ s }: Props) {
               for (const c of changes)
                 if (c.type === 'position' && c.position) {
                   const n = b.nodes.find((n) => n.uid === c.id)
-                  if (!n) continue
+                  if (!n || n.role === 'remote') continue
                   const y = c.position.y
                   s.move(c.id, { x: c.position.x, y: anchorY(n, y) })
                 }
@@ -479,11 +548,19 @@ function Workspace({ s }: Props) {
             }}
             onNodeContextMenu={(e, n) => {
               e.preventDefault()
-              if (b.virtual) menu({ uid: n.id, x: e.clientX, y: e.clientY })
+              if (b.nodes.find((x) => x.uid === n.id)?.role === 'managed')
+                menu({ uid: n.id, x: e.clientX, y: e.clientY })
             }}
           >
             <ViewportPortal>
-              <svg className="wires" width="1" height="1" overflow="visible" fill="#777" stroke="#777">
+              <svg
+                className="wires"
+                width="1"
+                height="1"
+                overflow="visible"
+                fill="#777"
+                stroke="#777"
+              >
                 <path d={'M ' + left + ' ' + busY + ' H ' + right} strokeWidth="1.5" />
                 <circle cx={left} cy={busY} r={2.5} />
                 <circle cx={right} cy={busY} r={2.5} />

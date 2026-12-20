@@ -3,6 +3,14 @@
 **Status:** implementation draft, 2026-12-19. Supersedes the v0.3 draft; no compatibility with the earlier custom wire format. Not a released standard or safety-certified system.
 
 Bento is a robotics application contract and node runtime on Cyphal/CAN FD. Keep transport, serialization and bounded allocation upstream; implement the master state machine, typed messaging, device model and minimal primary/backup control authority ourselves.
+## Nano R4 firmware
+
+[Build and bench-test the IMU, Feetech and DDSM nodes](boards/README.md).
+
+
+## Bento Lab
+
+[Launch the Lab controller, analyzer and message composer](lab/README.md) on an isolated virtual CAN network.
 
 ## Virtual nodes
 

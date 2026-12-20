@@ -1,5 +1,7 @@
 # RA4M1 feasibility, 2026-12-19
 
+See [Nano R4 firmware measurements](../boards/README.md#memory) for complete Arduino builds including peripheral drivers.
+
 A ten-motor communications node fits the measured memory budget. The [Renesas RA4M1](https://www.renesas.com/en/products/ra4m1) has a 48 MHz Cortex-M4, 256 KiB code flash and 32 KiB SRAM. Its integrated CAN controller supports CAN 2.0B. This design needs an external CAN FD controller and transceiver.
 
 ## Reproduce

@@ -1,7 +1,7 @@
 import { useEffect, useReducer, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Interface } from './components/ui'
-import { mockSource } from './data/mock'
+import { liveSource } from './data/live'
 import { Topology } from './views/Topology'
 import { Analyzer } from './views/Analyzer'
 import { Composer } from './views/Composer'
@@ -15,7 +15,7 @@ import '@xyflow/react/dist/style.css'
 import '@xterm/xterm/css/xterm.css'
 import logo from './assets/logo.png'
 import './theme.css'
-const s = mockSource()
+const s = liveSource()
 function App() {
   const [tab, setTab] = useState(0)
   const [, refresh] = useReducer((x) => x + 1, 0)
@@ -25,7 +25,7 @@ function App() {
       <header>
         <div className="brand">
           <img src={logo} alt="" />
-          Bento <span>/</span> <b>Lab</b>
+          Bento Lab
         </div>
         <nav>
           {['Topology', 'Bus analyzer', 'Message composer'].map((name, i) => (
@@ -39,10 +39,15 @@ function App() {
           <Interface s={s} />
           <div className="connection">
             <i />
-            Mock mode
+            {s.connected ? s.current.mode : 'Offline'}
           </div>
         </div>
       </header>
+      {s.error && (
+        <div role="alert" className="lab-alert">
+          {s.error}
+        </div>
+      )}
       <main key={s.current.name}>
         {[Topology, Analyzer, Composer].map((View, i) => (
           <div className="page" hidden={tab !== i} key={i}>
