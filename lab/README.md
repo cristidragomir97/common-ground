@@ -7,13 +7,13 @@ Lab runs a Flask and Socket.IO server with the native Bento Python bindings. The
 Use Python 3.11+, Git, Node.js 22.12+ and the [Debian dependencies](../README.md). From the repository root, use the project environment for both the SDK and Flask.
 
 ```sh
-./scripts/setup.sh
-./scripts/build.sh
-./scripts/virtual-setup.sh
+./tools/setup.sh
+./tools/build.sh
+./tools/virtual-setup.sh
 .venv/bin/python -m pip install -e lab/backend
-./scripts/vcan.sh
+./tools/vcan.sh
 (cd lab/frontend && npm ci && npm run build)
-./scripts/lab.sh
+./tools/lab.sh
 ```
 
 Open [Lab on localhost](http://127.0.0.1:5000). Run one backend process without an auto-reloader. For frontend development run `cd lab/frontend && npm run dev` in another terminal. Vite proxies /api and /socket.io to port 5000. Binding Vite to 0.0.0.0 also exposes these controls to clients on the network. Lab has no authentication. Use a trusted development network and an isolated vcan0 without hardware bridges.
@@ -50,8 +50,8 @@ Lab saves interfaces, settings, virtual definitions and card positions to `lab/b
 Stop the running backend and other nodes first. Reserve node IDs 0, 12, 21 and 119 on isolated vcan0. From the repository root run
 
 ```sh
-./scripts/test.sh
-./scripts/virtual.sh test
+./tools/test.sh
+./tools/virtual.sh test
 (cd lab && ../.venv/bin/python -m unittest -v backend.test_lab)
 (cd lab/frontend && npm run build)
 ```

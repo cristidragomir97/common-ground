@@ -1,0 +1,11 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bento-desktop"
+version = "0.4.0"
+dependencies = ["pycyphal==1.27.1"]
+
+[tool.setuptools]
+packages = ["bento"]

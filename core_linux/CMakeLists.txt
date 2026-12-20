@@ -1,0 +1,7 @@
+add_library(bento_linux STATIC src/socketcan.cpp)
+target_include_directories(bento_linux PUBLIC include)
+target_link_libraries(bento_linux PUBLIC bento_core)
+set_target_properties(bento_linux PROPERTIES POSITION_INDEPENDENT_CODE ON)
+add_library(bento_desktop SHARED src/desktop.cpp)
+target_link_libraries(bento_desktop PUBLIC bento_linux)
+set_target_properties(bento_desktop PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")

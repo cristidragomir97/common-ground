@@ -1,13 +1,12 @@
 """Desktop RPC and controlled motor endpoints using the native Bento runtime."""
 import ctypes as c
-import json
 from collections import defaultdict, deque
 
 import pycyphal.dsdl as dsdl
 import uavcan.node as standard
-from . import Node, _check, _lib, _ptr, _root, _u8, _u16, _u64, node, motor
+from . import Node, _check, _lib, _ptr, _deployment, _u8, _u16, _u64, node, motor
 
-_ports = json.loads((_root / "config/example-ports.json").read_text())["services"]
+_ports = _deployment["services"]
 IDENTITY = _ports["node.get_identity"]
 DEVICE = _ports["node.get_device"]
 AUTHORITY = _ports["node.authority"]

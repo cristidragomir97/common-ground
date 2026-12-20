@@ -1,5 +1,9 @@
 /build/
-/generated/
+/core/generated/
+/dist/
+/boards/mod_*/
 __pycache__/
 .venv/
-/boards/.pio/
+/boards/*/.pio/
+/python/build/
+/python/*.egg-info/

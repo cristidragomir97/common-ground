@@ -75,7 +75,7 @@ int check_{t}(const uint8_t *in, size_t size, uint8_t *out, size_t capacity) {{
 }}
 """, file=out)
     lib = OUT / "codec.so"
-    subprocess.run(["cc", "-std=c11", "-shared", "-fPIC", "-Iinclude", "-Igenerated",
+    subprocess.run(["cc", "-std=c11", "-shared", "-fPIC", "-Icore/include", "-Icore/generated",
                     str(source), "-o", str(lib)], check=True)
     return ctypes.CDLL(str(lib))
 
@@ -136,7 +136,7 @@ def main():
     if not __debug__:
         raise RuntimeError("Run without Python optimization")
     OUT.mkdir(parents=True, exist_ok=True)
-    package = dsdl.compile("dsdl/bento", output_directory=OUT)
+    package = dsdl.compile("protocol/dsdl/bento", output_directory=OUT)
     sys.path.insert(0, str(OUT))
     models = []
     for model in package.models:

@@ -1,4 +1,4 @@
-#include <bento/api_contract.hpp>
+#include <bento/platform.hpp>
 #include <bento/example_ports.h>
 #include <type_traits>
 int main() {

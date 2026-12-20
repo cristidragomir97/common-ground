@@ -8,9 +8,9 @@ from tools.generate import port_header
 
 class Ports(unittest.TestCase):
     def test_documented_bindings(self):
-        table = json.loads(Path("config/example-ports.json").read_text())
+        table = json.loads(Path("protocol/example-ports.json").read_text())
         port_header(table)
-        spec = Path("spec/03-messages.md").read_text()
+        spec = Path("docs/03-messages.md").read_text()
         rows = re.findall(r"^\| [^|]+ \| (\w+)\.(\w+) \| (\d+) \|$", spec, re.M)
         bindings = {}
         for namespace, name, number in rows:

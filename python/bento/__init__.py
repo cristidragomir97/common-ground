@@ -15,9 +15,16 @@ from pkgutil import extend_path as _extend_path
 __path__ = _extend_path(__path__, __name__)
 from . import battery, imu, io, motor, node, power
 
-_root = _Path(__file__).resolve().parents[2]
-_lib = _c.CDLL(str(_root / "build/libbento_desktop.so"), use_errno=True)
-_ports = _json.loads((_root / "config/example-ports.json").read_text())["subjects"]
+_package = _Path(__file__).resolve().parent
+_root = _package.parents[1]
+_library = _package / "libbento_desktop.so"
+_bindings = _package / "example-ports.json"
+if not _library.is_file():
+    _library = _root / "build/libbento_desktop.so"
+    _bindings = _root / "protocol/example-ports.json"
+_lib = _c.CDLL(str(_library), use_errno=True)
+_deployment = _json.loads(_bindings.read_text())
+_ports = _deployment["subjects"]
 _types = {
     node.Status_0_1: "node.status", motor.State_0_2: "motor.state",
     motor.Command_0_2: "motor.command", imu.State_0_1: "imu.state",

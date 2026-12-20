@@ -7,10 +7,10 @@ Run a motor bank, IMU and primary controller as independent Python 3 processes. 
 From the repository root on Linux, follow the [Debian setup](../../README.md) with Git and Python 3.11+ installed. Use an isolated virtual CAN FD interface with no physical bridges. The launcher checks the Linux interface kind and accepts only vcan devices.
 
 ```sh
-./scripts/setup.sh
-./scripts/build.sh
-./scripts/virtual-setup.sh
-./scripts/vcan.sh
+./tools/setup.sh
+./tools/build.sh
+./tools/virtual-setup.sh
+./tools/vcan.sh
 ```
 
 The virtual setup script checks out a pinned OpenCyphal public regulated data types revision under build/ and generates standard Python types for Heartbeat and GetInfo. The first run needs network access. Rerun after cleaning build/.
@@ -18,9 +18,9 @@ The virtual setup script checks out a pinned OpenCyphal public regulated data ty
 Use three terminals in the repository root, one per line.
 
 ```sh
-./scripts/virtual.sh motor
-./scripts/virtual.sh imu
-./scripts/virtual.sh controller
+./tools/virtual.sh motor
+./tools/virtual.sh imu
+./tools/virtual.sh controller
 ```
 
 Defaults are motor bank 21 with six motors, IMU 12 and controller 0. Keep IDs unique on each bus. The same processes run from lab/ with `../.venv/bin/python -m virtual_nodes.motor` and the corresponding imu and controller modules.
@@ -67,7 +67,7 @@ Each module has a manifest with its defaults. The first launch fills in missing 
 
 ```sh
 printf '%s\n' '{"node_id":22,"name":"Wrist","motor_count":2,"devices":[{"id":7,"name":"Pitch"},{"id":8,"name":"Roll"}]}' > /tmp/wrist.json
-./scripts/virtual.sh motor --config /tmp/wrist.json --interface vcan0
+./tools/virtual.sh motor --config /tmp/wrist.json --interface vcan0
 ```
 
 Use `help`, `node info`, `device list` and `status` locally. To provision a ten-motor bank with automatic device numbering, enter the following in the motor terminal.
@@ -86,6 +86,6 @@ For integration, pass a separate inherited writable pipe with `--preview-fd N` (
 
 ## Tests
 
-Run `./scripts/virtual.sh test` with IDs 0, 12, 21 and 119 free on isolated vcan0. Stop the demo processes first. The live test uses temporary files, starts all three nodes, observes the bus independently and kills its own controller to trigger the watchdog.
+Run `./tools/virtual.sh test` with IDs 0, 12, 21 and 119 free on isolated vcan0. Stop the demo processes first. The live test uses temporary files, starts all three nodes, observes the bus independently and kills its own controller to trigger the watchdog.
 
 Run only the model tests from lab/ with `../.venv/bin/python -m unittest virtual_nodes.test_models`. They exercise motion limits, batch rejection and IMU math without opening CAN.

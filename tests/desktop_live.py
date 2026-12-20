@@ -1,4 +1,4 @@
-"""Run only on the isolated virtual bus checked by scripts/live.py."""
+"""Run only on the isolated virtual bus checked by tools/live.py."""
 import gc
 from pathlib import Path
 import subprocess
