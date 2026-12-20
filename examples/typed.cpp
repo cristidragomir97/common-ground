@@ -1,17 +1,17 @@
 /** @file A typed IMU publisher and filtered listener connected by an in-memory frame queue. */
-#include <cg/node.hpp>
+#include <bento/node.hpp>
 #include <cstdio>
 
 struct Link {
-    cg::Frame frame{};
+    bento::Frame frame{};
     bool full = false;
-    static bool send(void* p, const cg::Frame& frame) {
+    static bool send(void* p, const bento::Frame& frame) {
         auto& link = *static_cast<Link*>(p);
         if (link.full) return false;
         link.frame = frame;
         return link.full = true;
     }
-    static bool receive(void* p, cg::Frame& frame) {
+    static bool receive(void* p, bento::Frame& frame) {
         auto& link = *static_cast<Link*>(p);
         if (!link.full) return false;
         frame = link.frame;
@@ -21,7 +21,7 @@ struct Link {
 };
 
 int main() {
-    using namespace cg;
+    using namespace bento;
     Link link;
     Platform io{&link,[](void*) -> Microseconds {return 100;},
                 [](void*) -> std::uint64_t {return 1;},Link::receive,Link::send};

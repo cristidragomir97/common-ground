@@ -1,10 +1,10 @@
-#include <cg/runtime.hpp>
+#include <bento/runtime.hpp>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
 
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr, "line %d: %s\n", __LINE__, #x); std::abort(); } } while (false)
-using namespace cg;
+using namespace bento;
 using R = Runtime;
 constexpr Outcome ok{Completion::Succeeded, 0, 0};
 constexpr Outcome failed{Completion::Failed, R::HardwareFailure, 42};

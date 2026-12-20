@@ -18,7 +18,7 @@ def port_header(table):
         if len(set(values.values())) != len(values) or any(type(v) is not int or not 0 <= v <= max_id for v in values.values()):
             raise ValueError(f"Invalid or duplicate {group}")
         for key, value in values.items():
-            name = "CG_EXAMPLE_" + group[:-1].upper() + "_" + key.upper().replace(".", "_")
+            name = "BENTO_EXAMPLE_" + group[:-1].upper() + "_" + key.upper().replace(".", "_")
             lines.append(f"#define {name} UINT16_C({value})")
     return lines
 
@@ -30,7 +30,7 @@ def main():
     args = parser.parse_args()
     table = json.loads((ROOT / "config/example-ports.json").read_text())
     lines = port_header(table)
-    (ROOT / "include/cg/example_ports.h").write_text("\n".join(lines)+"\n")
+    (ROOT / "include/bento/example_ports.h").write_text("\n".join(lines)+"\n")
     if args.ports_only:
         return
     local = Path(sys.executable).with_name("nnvg")
@@ -39,7 +39,7 @@ def main():
         sys.exit("Nunavut nnvg not installed. Install tools/requirements.txt into an active Python environment.")
     out = ROOT / "generated"
     cmd = [nnvg, "--target-language", "c", "--outdir", str(out)]
-    subprocess.run(cmd + [str(ROOT / "dsdl/commonground")], check=True)
+    subprocess.run(cmd + [str(ROOT / "dsdl/bento")], check=True)
     if args.regulated_root:
         uavcan = args.regulated_root.resolve() / "uavcan"
         subprocess.run(cmd + [str(uavcan)], check=True)

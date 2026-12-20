@@ -22,7 +22,7 @@ for src in src/runtime.cpp src/transport.cpp; do
     arm-none-eabi-g++ "${flags[@]}" -std=c++17 -fno-exceptions -fno-rtti -c "$src" -o "build/arm/$(basename "$src").o"
 done
 for n in 1 4 8 10 16; do
-    build/cg_live fixture "$n" 2 >build/arm/frames.inc
+    build/bento_live fixture "$n" 2 >build/arm/frames.inc
     arm-none-eabi-g++ "${flags[@]}" -std=c++17 -fno-exceptions -fno-rtti -DMOTORS="$n" \
       -nostdlib -Wl,--gc-sections,-u,update -Tbenchmarks/arm.ld benchmarks/arm.cpp \
       build/arm/{runtime.cpp,transport.cpp,canard.c,o1heap.c}.o "${libs[@]}" -lc_nano -lgcc -o build/arm/node.elf

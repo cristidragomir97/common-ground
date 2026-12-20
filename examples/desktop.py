@@ -1,6 +1,6 @@
 """Publish ten simulated observations and select motor 10 over isolated vcan0."""
 from time import monotonic, sleep
-from common_ground import Node, motor
+from bento import Node, motor
 
 with Node(41) as source, Node(42) as viewer:
     viewer.subscribe(motor.State_0_2, lambda ctx, msg: print(ctx, msg), source=41, device=10)

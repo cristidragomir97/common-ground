@@ -10,7 +10,7 @@ Expose transport backpressure, RX/TX drops, allocator exhaustion, stale commands
 ## Phase 3: developer-facing library
 C++ typed publisher/subscriber abstraction over subject bindings, device registry, lifecycle callback registration or class hooks. A plain C-compatible boundary for Python bindings later; no C++ ABI shared across Python. Keep local console a convenience library. No mandatory profile proxy type or automatic cache. A developer creates publishers, subscribes to message types, filters by source node/device ID, and implements actual peripheral operations themselves.
 
-`include/cg/api_contract.hpp` defines the platform and lifecycle callbacks used by the portable runtime. `include/cg/messages.h` is an umbrella for generated C headers; `include/cg/example_ports.h` has example deployment binding constants generated from JSON. The message headers themselves are generated from DSDL.
+`include/bento/api_contract.hpp` defines the platform and lifecycle callbacks used by the portable runtime. `include/bento/messages.h` is an umbrella for generated C headers; `include/bento/example_ports.h` has example deployment binding constants generated from JSON. The message headers themselves are generated from DSDL.
 
 ### Pseudocode: IMU
 ```cpp

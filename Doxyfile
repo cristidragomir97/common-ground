@@ -1,11 +1,11 @@
-PROJECT_NAME = "Common Ground"
+PROJECT_NAME = "Bento"
 PROJECT_NUMBER = 0.4
 OUTPUT_DIRECTORY = build/docs
-INPUT = include/cg
+INPUT = include/bento
 FILE_PATTERNS = *.hpp *.h
 EXCLUDE_PATTERNS = */example_ports.h */messages.h
 EXTRACT_ALL = YES
-EXCLUDE_SYMBOLS = cg::detail*
+EXCLUDE_SYMBOLS = bento::detail*
 GENERATE_LATEX = NO
 HAVE_DOT = NO
 QUIET = YES

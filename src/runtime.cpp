@@ -1,6 +1,6 @@
-#include <cg/runtime.hpp>
+#include <bento/runtime.hpp>
 
-namespace cg {
+namespace bento {
 namespace {
 Outcome result(Runtime::Code code) {
     return {code == Runtime::Ok ? Completion::Succeeded : Completion::Failed, code, 0};
@@ -306,4 +306,4 @@ Outcome Runtime::spin() {
     if (state_.state == Active && hooks_.on_update) hooks_.on_update(hooks_.context, elapsed);
     return result(Ok);
 }
-} // namespace cg
+} // namespace bento

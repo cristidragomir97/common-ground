@@ -3,10 +3,10 @@
  * Portable lifecycle and controller authority.
  */
 #pragma once
-#include <cg/api_contract.hpp>
-#include <commonground/node/Status_0_1.h>
+#include <bento/api_contract.hpp>
+#include <bento/node/Status_0_1.h>
 
-namespace cg {
+namespace bento {
 /** Caller-owned per-device timer. Supply an ID and maximum age in microseconds. */
 struct DeviceTimer {
     DeviceId id;
@@ -38,7 +38,7 @@ struct RuntimeConfig {
 /** Single-threaded lifecycle, controller grants and per-device freshness checks. */
 class Runtime {
 public:
-    using Status = commonground_node_Status_0_1;
+    using Status = bento_node_Status_0_1;
     enum State : std::uint8_t { Initializing, Ready, Active, Restarting, Fault, Maintenance };
     enum Code : std::uint8_t { Ok, Unsupported, Invalid, WrongState, Busy, Timeout,
                                Unauthorized, Unavailable, HardwareFailure, PowerUnavailable, Stale };
@@ -113,4 +113,4 @@ private:
     Outcome stopped();
     Outcome latch();
 };
-} // namespace cg
+} // namespace bento

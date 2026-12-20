@@ -1,5 +1,5 @@
 #include "node.hpp"
-#include <cg/socketcan.hpp>
+#include <bento/socketcan.hpp>
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
@@ -47,7 +47,7 @@ static bool verify(void* p, const CanardRxTransfer& transfer) {
     State state{};
     auto len = transfer.payload_size;
     if (transfer.metadata.remote_node_id != 10 || transfer.metadata.transfer_id != (e.seq & 31) ||
-        commonground_motor_State_0_2_deserialize_(&state,
+        bento_motor_State_0_2_deserialize_(&state,
             static_cast<const std::uint8_t*>(transfer.payload), &len) ||
         state.motors.count != e.count) return false;
     for (unsigned i=0; i<e.count; ++i) {
@@ -90,13 +90,13 @@ static void client(SocketCan* io, unsigned n, unsigned rounds) {
     alignas(O1HEAP_ALIGNMENT) std::uint8_t arena[8192];
     Transport bus(0,arena,sizeof arena,12);
     CanardRxSubscription sub{};
-    CHECK(bus.subscribe(sub, CanardTransferKindMessage, state_port, commonground_motor_State_0_2_EXTENT_BYTES_));
+    CHECK(bus.subscribe(sub, CanardTransferKindMessage, state_port, bento_motor_State_0_2_EXTENT_BYTES_));
     CanardRxSubscription auth{}, action{};
-    setup<commonground_node_Authority_Request_0_1,commonground_node_Authority_Response_0_1,
-          commonground_node_Authority_Request_0_1_serialize_,commonground_node_Authority_Response_0_1_deserialize_>
+    setup<bento_node_Authority_Request_0_1,bento_node_Authority_Response_0_1,
+          bento_node_Authority_Request_0_1_serialize_,bento_node_Authority_Response_0_1_deserialize_>
           (bus,io,auth,Node<16>::authority,Runtime::Ready);
-    setup<commonground_node_Action_Request_0_1,commonground_node_Action_Response_0_1,
-          commonground_node_Action_Request_0_1_serialize_,commonground_node_Action_Response_0_1_deserialize_>
+    setup<bento_node_Action_Request_0_1,bento_node_Action_Response_0_1,
+          bento_node_Action_Request_0_1_serialize_,bento_node_Action_Response_0_1_deserialize_>
           (bus,io,action,Node<16>::action,Runtime::Active);
     std::vector<Microseconds> samples;
     for (unsigned seq=0; seq<rounds; ++seq) {
@@ -106,9 +106,9 @@ static void client(SocketCan* io, unsigned n, unsigned rounds) {
         cmd.generation = 9;
         cmd.motors.count = n;
         for (unsigned i=0; i<n; ++i) cmd.motors.elements[i] = {DeviceId(i+1),2,float(seq+i+1)};
-        std::uint8_t bytes[commonground_motor_Command_0_2_SERIALIZATION_BUFFER_SIZE_BYTES_];
+        std::uint8_t bytes[bento_motor_Command_0_2_SERIALIZATION_BUFFER_SIZE_BYTES_];
         auto size = sizeof bytes;
-        CHECK(!commonground_motor_Command_0_2_serialize_(&cmd,bytes,&size));
+        CHECK(!bento_motor_Command_0_2_serialize_(&cmd,bytes,&size));
         CHECK(bus.push(metadata(command_port,seq & 31),start+100000,bytes,size));
         if (!io) { fixture(bus,start); continue; }
         drain(bus,*io);

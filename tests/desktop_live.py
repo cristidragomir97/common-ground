@@ -5,7 +5,7 @@ import subprocess
 from time import monotonic, sleep
 import unittest
 
-from common_ground import Node, motor, power
+from bento import Node, motor, power
 
 
 def pump(node):

@@ -3,11 +3,11 @@
  * Portable Cyphal/CAN FD transport.
  */
 #pragma once
-#include <cg/api_contract.hpp>
+#include <bento/api_contract.hpp>
 #include <canard.h>
 #include <o1heap.h>
 
-namespace cg {
+namespace bento {
 /** Cumulative frame, queue and decoding diagnostics. */
 struct Counters {
     std::uint32_t rejected{}, blocked{}, expired{}, rx_errors{}, decode_errors{};

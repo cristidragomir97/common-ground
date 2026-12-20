@@ -4,7 +4,7 @@
 
 - Adopt Cyphal v1.0 wire semantics on CAN FD (29-bit extended identifiers). No new framing, CRC, transfer IDs or fragmentation.
 - Use unmodified upstream libcanard and Nunavut-generated C serialization. Use a configured O1Heap arena or the upstream-supported bounded allocator. No prohibition on dynamic allocation merely for its own sake. Profile memory and latency before changing upstream code.
-- A Common Ground node is a physical or virtual network participant; devices are local endpoints implemented by userspace. A node may contain many devices. No virtual Cyphal node per servo.
+- A Bento node is a physical or virtual network participant; devices are local endpoints implemented by userspace. A node may contain many devices. No virtual Cyphal node per servo.
 - Each node owns its hardware, local control and application logic. Nodes may consume other nodes' telemetry directly; the primary controller is not a message router.
 - USB/stdio provisioning only; the CAN network carries runtime commands, observations and read-only introspection.
 - One controller group in this phase, fixed primary node 0, optional explicitly configured backup. No coordinator hardware, elections, leases or automatic primary preemption.
@@ -14,7 +14,7 @@
 ## Layering
 
     ROS / Python control panel / supervisor application
-    Common Ground developer library (typed publishers/subscribers, helpers)
+    Bento developer library (typed publishers/subscribers, helpers)
     Portable C++ runtime (master state machine, registry, authority, diagnostics)
     Cyphal application services + generated DSDL codecs
     libcanard + O1Heap (or upstream-compatible allocator)
@@ -39,7 +39,7 @@ Single-device nodes publish the same array-based types as multi-device nodes, wi
 
 ## Standard compatibility and dependency choices
 
-Use standard `uavcan.node.Heartbeat.1.0` and `uavcan.node.GetInfo.1.0` through upstream DSDL. Cyphal heartbeat health is separate from application lifecycle. Node name in standard GetInfo is a firmware product name; friendly name and logical UUID are returned via Common Ground introspection. Port list is desirable, but optional for this first profile. No register Access requirement.
+Use standard `uavcan.node.Heartbeat.1.0` and `uavcan.node.GetInfo.1.0` through upstream DSDL. Cyphal heartbeat health is separate from application lifecycle. Node name in standard GetInfo is a firmware product name; friendly name and logical UUID are returned via Bento introspection. Port list is desirable, but optional for this first profile. No register Access requirement.
 
 Target stable compatible libcanard release + O1Heap + Nunavut; pin exact commits/versions after compile and vcan interoperability validation. Do not equate 107-Arduino-Cyphal's bundled older libcanard with the newer development API. Evaluate Alexander Entinger's existing wrapper during firmware phase. No upstream fork assumed.
 

@@ -1,9 +1,9 @@
-#include <cg/node.hpp>
+#include <bento/node.hpp>
 #include <cstdio>
 #include <cstdlib>
 #include <limits>
 #include <deque>
-using namespace cg;
+using namespace bento;
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr,"failed at %d: %s\n",__LINE__,#x); std::abort(); } } while(false)
 
 struct Wire {

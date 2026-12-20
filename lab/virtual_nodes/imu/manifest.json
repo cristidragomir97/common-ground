@@ -1,0 +1,10 @@
+{
+  "type": "imu", "name": "IMU", "icon": "imu",
+  "entrypoint": "virtual_nodes.imu", "preview": "imu",
+  "description": "Simulated acceleration, angular velocity and orientation",
+  "defaults": {
+    "node_id": 12, "name": "IMU", "publish_rate_hz": 50,
+    "mode": "stationary", "orientation": [0, 0, 0],
+    "amplitude": 0.5, "frequency": 0.25, "noise": 0
+  }
+}

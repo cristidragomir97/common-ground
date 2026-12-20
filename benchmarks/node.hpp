@@ -1,16 +1,16 @@
 #pragma once
-#include <cg/transport.hpp>
-#include <cg/runtime.hpp>
-#include <cg/example_ports.h>
-#include <cg/messages.h>
+#include <bento/transport.hpp>
+#include <bento/runtime.hpp>
+#include <bento/example_ports.h>
+#include <bento/messages.h>
 #include <cmath>
 
 namespace bench {
-using namespace cg;
-using Command = commonground_motor_Command_0_2;
-using State = commonground_motor_State_0_2;
-constexpr auto command_port = CG_EXAMPLE_SUBJECT_MOTOR_COMMAND;
-constexpr auto state_port = CG_EXAMPLE_SUBJECT_MOTOR_STATE;
+using namespace bento;
+using Command = bento_motor_Command_0_2;
+using State = bento_motor_State_0_2;
+constexpr auto command_port = BENTO_EXAMPLE_SUBJECT_MOTOR_COMMAND;
+constexpr auto state_port = BENTO_EXAMPLE_SUBJECT_MOTOR_STATE;
 inline CanardTransferMetadata metadata(CanardPortID port, std::uint8_t tid) {
     return {CanardPriorityNominal, CanardTransferKindMessage, port, CANARD_NODE_ID_UNSET, tid};
 }
@@ -23,8 +23,8 @@ struct Node {
     alignas(O1HEAP_ALIGNMENT) std::uint8_t arena[4096];
     Transport bus{10, arena, sizeof arena, 12};
     CanardRxSubscription sub{}, services[5]{}, heartbeat{};
-    static constexpr auto authority = CG_EXAMPLE_SERVICE_NODE_AUTHORITY;
-    static constexpr auto action = CG_EXAMPLE_SERVICE_NODE_ACTION;
+    static constexpr auto authority = BENTO_EXAMPLE_SERVICE_NODE_AUTHORITY;
+    static constexpr auto action = BENTO_EXAMPLE_SERVICE_NODE_ACTION;
     DeviceTimer timers[N]{};
     float targets[N]{};
     Microseconds clock = 1;
@@ -42,14 +42,14 @@ struct Node {
         if (!count || count > N || count > 16) return false;
         for (unsigned i=0; i<count; ++i) timers[i] = {DeviceId(i+1), 1000000};
         return bus.subscribe(sub, CanardTransferKindMessage, command_port,
-                             commonground_motor_Command_0_2_EXTENT_BYTES_) &&
+                             bento_motor_Command_0_2_EXTENT_BYTES_) &&
                bus.subscribe(services[0], CanardTransferKindRequest, authority,
-                             commonground_node_Authority_Request_0_1_EXTENT_BYTES_) &&
+                             bento_node_Authority_Request_0_1_EXTENT_BYTES_) &&
                bus.subscribe(services[1], CanardTransferKindRequest, action,
-                             commonground_node_Action_Request_0_1_EXTENT_BYTES_) &&
-               bus.subscribe(services[2], CanardTransferKindRequest, CG_EXAMPLE_SERVICE_NODE_GET_IDENTITY, 0) &&
-               bus.subscribe(services[3], CanardTransferKindRequest, CG_EXAMPLE_SERVICE_NODE_GET_DEVICE,
-                             commonground_node_GetDevice_Request_0_1_EXTENT_BYTES_) &&
+                             bento_node_Action_Request_0_1_EXTENT_BYTES_) &&
+               bus.subscribe(services[2], CanardTransferKindRequest, BENTO_EXAMPLE_SERVICE_NODE_GET_IDENTITY, 0) &&
+               bus.subscribe(services[3], CanardTransferKindRequest, BENTO_EXAMPLE_SERVICE_NODE_GET_DEVICE,
+                             bento_node_GetDevice_Request_0_1_EXTENT_BYTES_) &&
                bus.subscribe(services[4], CanardTransferKindRequest, 430, 0) &&
                bus.subscribe(heartbeat, CanardTransferKindMessage, 7509, 7) &&
                !runtime.begin().result_code;
@@ -78,21 +78,21 @@ struct Node {
         auto& self = get(p);
         if (transfer.metadata.transfer_kind == CanardTransferKindRequest) {
             if (transfer.metadata.port_id == authority)
-                return self.template setup<commonground_node_Authority_Request_0_1,
-                    commonground_node_Authority_Response_0_1,
-                    commonground_node_Authority_Request_0_1_deserialize_,
-                    commonground_node_Authority_Response_0_1_serialize_>(transfer);
+                return self.template setup<bento_node_Authority_Request_0_1,
+                    bento_node_Authority_Response_0_1,
+                    bento_node_Authority_Request_0_1_deserialize_,
+                    bento_node_Authority_Response_0_1_serialize_>(transfer);
             if (transfer.metadata.port_id == action)
-                return self.template setup<commonground_node_Action_Request_0_1,
-                    commonground_node_Action_Response_0_1,
-                    commonground_node_Action_Request_0_1_deserialize_,
-                    commonground_node_Action_Response_0_1_serialize_>(transfer);
+                return self.template setup<bento_node_Action_Request_0_1,
+                    bento_node_Action_Response_0_1,
+                    bento_node_Action_Request_0_1_deserialize_,
+                    bento_node_Action_Response_0_1_serialize_>(transfer);
             return false;
         }
         if (transfer.metadata.port_id != command_port) return false;
         Command c{};
         auto len = transfer.payload_size;
-        if (commonground_motor_Command_0_2_deserialize_(&c,
+        if (bento_motor_Command_0_2_deserialize_(&c,
             static_cast<const std::uint8_t*>(transfer.payload), &len) ||
             c.motors.count != self.count || len != 10 + self.count*6) return false;
         for (unsigned i=0; i<self.count; ++i) {
@@ -123,9 +123,9 @@ struct Node {
             m.valid = 2;
             m.velocity_rad_s = targets[i];
         }
-        std::uint8_t bytes[commonground_motor_State_0_2_SERIALIZATION_BUFFER_SIZE_BYTES_];
+        std::uint8_t bytes[bento_motor_State_0_2_SERIALIZATION_BUFFER_SIZE_BYTES_];
         auto size = sizeof bytes;
-        return !commonground_motor_State_0_2_serialize_(&state, bytes, &size) &&
+        return !bento_motor_State_0_2_serialize_(&state, bytes, &size) &&
                bus.push(metadata(state_port, tid), clock+100000, bytes, size);
     }
 };

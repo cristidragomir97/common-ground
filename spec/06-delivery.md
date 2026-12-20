@@ -29,4 +29,4 @@ Start virtual network; view all devices including six arm joints; drive a motor 
 10. Manufacture revised boards, integrate Dieter, consider low-power supervisor and extensions.
 
 ## Deferred
-Leases, automatic elections, distributed consensus, multiple control groups, dynamic network provisioning, delta/sparse encoding, global software emergency stop protocol, authenticated control, OTA, time synchronization, redundancy, network-wide config, dedicated lighting wire type. Extensions are driven by real needs; original CGP framing is retired.
+Leases, automatic elections, distributed consensus, multiple control groups, dynamic network provisioning, delta/sparse encoding, global software emergency stop protocol, authenticated control, OTA, time synchronization, redundancy, network-wide config, dedicated lighting wire type. Extensions are driven by real needs; original custom framing is retired.

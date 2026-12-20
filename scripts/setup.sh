@@ -10,6 +10,6 @@ fi
 .venv/bin/python - <<'PY'
 from pathlib import Path
 import sysconfig
-Path(sysconfig.get_path("purelib"), "common_ground.pth").write_text(
+Path(sysconfig.get_path("purelib"), "bento.pth").write_text(
     f"{Path.cwd() / 'python'}\n{Path.cwd() / 'build/python'}\n")
 PY

@@ -1,4 +1,4 @@
-"""Compare the C and Python wire codecs for every sealed Common Ground type."""
+"""Compare the C and Python wire codecs for every sealed Bento type."""
 import ctypes
 import itertools
 from pathlib import Path
@@ -55,7 +55,7 @@ def compile_c(models):
     # A thin C ABI keeps the generated struct layouts entirely on the C side.
     source = OUT / "codec.c"
     with source.open("w") as out:
-        print('#include <cg/messages.h>', file=out)
+        print('#include <bento/messages.h>', file=out)
         for model in models:
             t = c_name(model)
             init = initializer(model, fixture(model, sys.maxsize, itertools.count(1)))
@@ -136,7 +136,7 @@ def main():
     if not __debug__:
         raise RuntimeError("Run without Python optimization")
     OUT.mkdir(parents=True, exist_ok=True)
-    package = dsdl.compile("dsdl/commonground", output_directory=OUT)
+    package = dsdl.compile("dsdl/bento", output_directory=OUT)
     sys.path.insert(0, str(OUT))
     models = []
     for model in package.models:

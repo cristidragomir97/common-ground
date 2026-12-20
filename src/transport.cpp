@@ -1,7 +1,7 @@
-#include <cg/transport.hpp>
+#include <bento/transport.hpp>
 #include <cstring>
 
-namespace cg {
+namespace bento {
 namespace {
 void* allocate(CanardInstance* bus, std::size_t size) {
     return o1heapAllocate(static_cast<O1HeapInstance*>(bus->user_reference), size);

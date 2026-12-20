@@ -1,0 +1,8 @@
+{
+  "type": "controller", "name": "Controller", "icon": "controller",
+  "entrypoint": "virtual_nodes.controller", "preview": "controller",
+  "description": "Explicit primary ownership and motor test patterns",
+  "defaults": {
+    "node_id": 0, "name": "Primary", "publish_rate_hz": 100
+  }
+}

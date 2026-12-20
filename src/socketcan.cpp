@@ -1,4 +1,4 @@
-#include <cg/socketcan.hpp>
+#include <bento/socketcan.hpp>
 #include <linux/can/raw.h>
 #include <net/if.h>
 #include <sys/ioctl.h>
@@ -7,7 +7,7 @@
 #include <cerrno>
 #include <cstring>
 
-namespace cg {
+namespace bento {
 SocketCan::SocketCan(const char* name) {
     if (!name || std::strlen(name) >= IFNAMSIZ) { error = EINVAL; return; }
     const int fd = socket(PF_CAN, SOCK_RAW | SOCK_NONBLOCK | SOCK_CLOEXEC, CAN_RAW);
@@ -31,6 +31,7 @@ SocketCan::SocketCan(const char* name) {
 SocketCan::~SocketCan() { if (fd_ >= 0) close(fd_); }
 bool SocketCan::send(void* ctx, const Frame& frame) {
     auto& self = *static_cast<SocketCan*>(ctx);
+    if (self.conflict) { self.error = EADDRINUSE; return false; }
     if (frame.size > 64 || frame.extended_id > CAN_EFF_MASK) { self.error = EINVAL; return false; }
     canfd_frame f{};
     f.can_id = frame.extended_id | CAN_EFF_FLAG;
@@ -59,6 +60,10 @@ bool SocketCan::receive(void* ctx, Frame& frame) {
             std::memcpy(&self.dropped, CMSG_DATA(c), sizeof self.dropped);
     if ((n != CANFD_MTU && n != CAN_MTU) || f.len > 64) { self.error = EPROTO; return false; }
     frame.extended_id = f.can_id & CAN_EFF_MASK;
+    // Bit 25 selects services. Bit 24 marks anonymous messages only.
+    const auto id = frame.extended_id;
+    if (self.guarded_id >= 0 && ((id & (1U<<25)) || !(id & (1U<<24))) &&
+        (id & 127U) == static_cast<unsigned>(self.guarded_id)) self.conflict = true;
     frame.size = f.len;
     std::memcpy(frame.payload, f.data, f.len);
     return true;

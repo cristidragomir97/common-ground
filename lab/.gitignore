@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.egg-info/
+.venv/
+__pycache__/
+virtual_nodes/instances/
+backend/local/

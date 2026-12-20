@@ -1,8 +1,12 @@
-# Common Ground v0.4 — architecture and implementation specification
+# Bento v0.4 — architecture and implementation specification
 
-**Status:** implementation draft, 2026-12-19. Supersedes CGP v0.3; no compatibility with the earlier custom wire format. Not a released standard or safety-certified system.
+**Status:** implementation draft, 2026-12-19. Supersedes the v0.3 draft; no compatibility with the earlier custom wire format. Not a released standard or safety-certified system.
 
-Common Ground is a robotics application contract and node runtime on Cyphal/CAN FD. Keep transport, serialization and bounded allocation upstream; implement the master state machine, typed messaging, device model and minimal primary/backup control authority ourselves.
+Bento is a robotics application contract and node runtime on Cyphal/CAN FD. Keep transport, serialization and bounded allocation upstream; implement the master state machine, typed messaging, device model and minimal primary/backup control authority ourselves.
+
+## Virtual nodes
+
+[Run the Python motor bank, IMU and primary controller](lab/virtual_nodes/README.md) on isolated vcan0. The virtual nodes use the native runtime and work independently of Lab.
 
 ## Developer SDK
 
@@ -38,7 +42,7 @@ For individual steps, run any of the following.
 
 ```sh
 ./scripts/generate.sh               # Compile DSDL into generated/ and refresh example ports
-./scripts/generate.sh --ports-only  # Refresh include/cg/example_ports.h only
+./scripts/generate.sh --ports-only  # Refresh include/bento/example_ports.h only
 ./scripts/build.sh                  # Generate headers and build the runtime and tests in build/
 ```
 
@@ -46,7 +50,7 @@ See [validation status](spec/VALIDATION.md) for coverage and remaining work.
 
 ### Portable node runtime
 
-The C++17 `cg_runtime` target implements the single-node lifecycle, authority checks and per-device watchdogs. See [runtime.hpp](include/cg/runtime.hpp) and the [simulated clock tests](tests/runtime_test.cpp). Run `./scripts/test.sh` for the full suite. No CAN interface is required.
+The C++17 `bento_runtime` target implements the single-node lifecycle, authority checks and per-device watchdogs. See [runtime.hpp](include/bento/runtime.hpp) and the [simulated clock tests](tests/runtime_test.cpp). Run `./scripts/test.sh` for the full suite. No CAN interface is required.
 
 - Supply a monotonic microsecond clock, a fresh nonzero boot nonce, lifecycle hooks and caller-owned device timers that outlive the runtime. Each controlled device needs its own positive maximum age. Configure startup and first-command grace locally.
 - Call `begin()` once and `spin()` regularly on one thread. Use bounded, non-reentrant hooks. Pending work is polled once per spin. The mandatory `invalidate` hook must synchronously discard targets and cancel outstanding work. Successful deactivation confirms quiescence. A failed stop latches a fault.
@@ -55,7 +59,7 @@ The C++17 `cg_runtime` target implements the single-node lifecycle, authority ch
 
 ### Optional standard Cyphal types
 
-The Common Ground schemas currently generate on their own. When generating the standard `uavcan.node.Heartbeat` and `uavcan.node.GetInfo` types as well, clone the OpenCyphal regulated data type repository and pass its checkout to the generator:
+The Bento schemas currently generate on their own. When generating the standard `uavcan.node.Heartbeat` and `uavcan.node.GetInfo` types as well, clone the OpenCyphal regulated data type repository and pass its checkout to the generator:
 
 ```sh
 git clone --depth 1 https://github.com/OpenCyphal/public_regulated_data_types.git /tmp/public_regulated_data_types
@@ -64,7 +68,7 @@ git clone --depth 1 https://github.com/OpenCyphal/public_regulated_data_types.gi
 
 ### CAN FD transport and benchmarks
 
-`cg_transport` uses [pinned upstream libcanard and O1Heap](third_party/README.md) with caller-owned aligned memory, a finite frame queue and absolute microsecond TX deadlines. Give each subscription its own stable storage. Inspect `counters`, `memory()`, and the Linux adapter's `error` and `dropped` values. Handlers borrow transfer payloads only during dispatch. Drivers must bound work per spin and supply monotonic timestamps.
+`bento_transport` uses [pinned upstream libcanard and O1Heap](third_party/README.md) with caller-owned aligned memory, a finite frame queue and absolute microsecond TX deadlines. Give each subscription its own stable storage. Inspect `counters`, `memory()`, and the Linux adapter's `error` and `dropped` values. Handlers borrow transfer payloads only during dispatch. Drivers must bound work per spin and supply monotonic timestamps.
 
 Motor Command and State now use v0.2 with up to 16 entries per transfer. Upgrade both ends together. Ten motors fit in one command transfer and one state transfer, each fragmented into CAN FD frames.
 

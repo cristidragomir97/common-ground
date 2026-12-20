@@ -6,5 +6,5 @@ if [[ -x build/doc-tools/usr/bin/doxygen ]]; then
     export LD_LIBRARY_PATH="$PWD/build/doc-tools/usr/lib/$(gcc -dumpmachine):${LD_LIBRARY_PATH:-}"
 fi
 doxygen Doxyfile
-(cd build/docs/html && ../../../.venv/bin/python -m pydoc -w common_ground)
-echo "Open build/docs/html/index.html and build/docs/html/common_ground.html"
+(cd build/docs/html && ../../../.venv/bin/python -m pydoc -w bento)
+echo "Open build/docs/html/index.html and build/docs/html/bento.html"

@@ -1,8 +1,8 @@
-#include <cg/transport.hpp>
+#include <bento/transport.hpp>
 #include <cstdio>
 #include <cstdlib>
 
-using namespace cg;
+using namespace bento;
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr,"failed at %d: %s\n",__LINE__,#x); std::abort(); } } while(false)
 
 int main() {

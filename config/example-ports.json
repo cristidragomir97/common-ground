@@ -1,5 +1,5 @@
 {
-  "profile": "commonground-v0.4-example",
+  "profile": "bento-v0.4-example",
   "subjects": {
     "node.status": 1000,
     "motor.state": 1010,

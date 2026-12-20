@@ -8,7 +8,7 @@ import sys
 info = json.loads(sp.check_output(["ip", "-j", "-d", "link", "show", "vcan0"]))[0]
 if info["linkinfo"]["info_kind"] != "vcan" or info["mtu"] != 72 or "UP" not in info["flags"]:
     sys.exit("Run scripts/vcan.sh on an isolated virtual bus first")
-exe = Path(__file__).resolve().parents[1] / "build/cg_live"
+exe = Path(__file__).resolve().parents[1] / "build/bento_live"
 for count in (1, 4, 8, 10, 16):
     args = [str(count), sys.argv[1] if len(sys.argv) > 1 else "1000"]
     with sp.Popen([exe, "server", *args], stdout=sp.PIPE, text=True) as server:

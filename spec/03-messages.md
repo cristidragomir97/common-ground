@@ -1,10 +1,10 @@
 # 03 — Message contracts and application profiles
 
-The DSDL definitions in `dsdl/commonground` are normative draft wire layouts. Namespace commonground, draft motor.Command and motor.State version 0.2, other types version 0.1; project architecture version v0.4. No hand-maintained packed C structs or memcpy serialization. Use Nunavut generated C codecs in C++ and optionally generate Python types for independent tools.
+The DSDL definitions in `dsdl/bento` are normative draft wire layouts. Namespace bento, draft motor.Command and motor.State version 0.2, other types version 0.1; project architecture version v0.4. No hand-maintained packed C structs or memcpy serialization. Use Nunavut generated C codecs in C++ and optionally generate Python types for independent tools.
 
 ## Subjects and services
 
-One shared subject for each semantic stream on a Common Ground segment. For example all motor nodes publish motor.state; the source Cyphal node ID and each sample's device ID identify the motor. Subscribers choose a stream by binding its DSDL type to a subject, then optionally filter by sender/device. No subscription by DSDL name alone on the wire.
+One shared subject for each semantic stream on a Bento segment. For example all motor nodes publish motor.state; the source Cyphal node ID and each sample's device ID identify the motor. Subscribers choose a stream by binding its DSDL type to a subject, then optionally filter by sender/device. No subscription by DSDL name alone on the wire.
 
 Port IDs are deployment bindings, not fixed IDs encoded in public DSDL filenames. The example uses application-specific numbers; integrators can select different nonconflicting subject/service IDs. All nodes agree. Standard heartbeat/GetInfo retain their standard ports. No network provisioning.
 
@@ -30,14 +30,14 @@ Port IDs are deployment bindings, not fixed IDs encoded in public DSDL filenames
 
 Keep all eight example subjects and four services. They are unique within each port kind and fall within the unregulated ranges (subjects 0–6143, services 0–255). The test suite checks the tables against the JSON configuration. Check for conflicts with other applications before deployment.
 
-Use [OpenCyphal regulated types](https://github.com/OpenCyphal/public_regulated_data_types) for `uavcan.node.Heartbeat.1.0` on subject 7509 and `uavcan.node.GetInfo.1.0` on service 430. Heartbeat provides standard liveness and health. Common Ground Status adds ownership, generation and fault details. GetInfo describes the implementation and hardware. GetIdentity supplies deployment identity and device inventory metadata. Keep these functions separate. Retain the custom profile batches for device IDs, validity masks and command grants. No standard schemas are copied into this tree.
+Use [OpenCyphal regulated types](https://github.com/OpenCyphal/public_regulated_data_types) for `uavcan.node.Heartbeat.1.0` on subject 7509 and `uavcan.node.GetInfo.1.0` on service 430. Heartbeat provides standard liveness and health. Bento Status adds ownership, generation and fault details. GetInfo describes the implementation and hardware. GetIdentity supplies deployment identity and device inventory metadata. Keep these functions separate. Retain the custom profile batches for device IDs, validity masks and command grants. No standard schemas are copied into this tree.
 
 Cyphal v1.0 specifies regulated fixed identifiers and deployment-selected unregulated identifiers. See specification sections 2 and 5, and https://github.com/OpenCyphal/public_regulated_data_types. These public custom schemas deliberately do not declare fixed identifiers.
 
 ## Array semantics
 - Motor Command and State v0.2 each allow 16 entries per transfer. This bounds codec storage independently of node device count. Use additional batches for larger nodes. Replace both v0.1 endpoints together on example subjects 1010 and 1011 before enabling v0.2 traffic. A v0.1 decoder cannot accept counts above eight.
 - Every profile state publication contains a bounded array of device samples, even if there is only one device.
-- An empty array is not a valid Common Ground publication. Device IDs must be unique within a batch. Different batches from the same node may cover different devices. Omission does not invalidate a previously observed device or imply deletion; there is no delta compression in this version. All present entries are complete observations of their valid fields.
+- An empty array is not a valid Bento publication. Device IDs must be unique within a batch. Different batches from the same node may cover different devices. Omission does not invalidate a previously observed device or imply deletion; there is no delta compression in this version. All present entries are complete observations of their valid fields.
 - Never put multiple physical source nodes into a state batch. Receivers use source metadata; do not duplicate source ID in payload.
 - No implicit coherent snapshot spanning batches. A single IMU sample's vectors are coherent according to the sensor implementation.
 - Use bounded batches adapted to rates and MTU. Libcanard handles multi-frame transfers; for latency-sensitive data prefer encoded payloads <=63 bytes. Serialized sizes are generator-derived, not sizeof(). Motor samples are 28 bytes (two fit in one FD transfer plus count); targets are 6 bytes (eight fit with command header). Larger batches and battery cell data can fragment. Benchmark under realistic traffic.
@@ -62,7 +62,7 @@ Rail voltage, current (positive consumption; negative regeneration if measured),
 Digital (0/1), analog voltage (V), normalized analog (0..1). Capabilities bits 0 digital, 1 analog voltage, 2 normalized; bit 8 writable. Command follows same authority rule as motor for externally controlled endpoints. No mandatory PWM, color strip or proprietary peripheral protocol. Autonomous lighting demo uses motor/battery/status messages and local hardware code; no dedicated lighting message needed initially.
 
 ## Standard types and extension
-Use upstream standard heartbeat and GetInfo rather than duplicating. Evaluate regulated SI and UDRAL profiles before promoting any custom type from draft; the bundled compact scalar arrays are proposed Common Ground-specific compositions for device IDs/batching, not claims of UDRAL wire interoperability. Generic typed publishers may use upstream types as well, with explicit bindings. New types may be added by application developers without modifying the core. Version incompatible wire changes with new type version and coordinated subject binding migration. Sealed draft types must not be changed under the same published version.
+Use upstream standard heartbeat and GetInfo rather than duplicating. Evaluate regulated SI and UDRAL profiles before promoting any custom type from draft; the bundled compact scalar arrays are proposed Bento-specific compositions for device IDs/batching, not claims of UDRAL wire interoperability. Generic typed publishers may use upstream types as well, with explicit bindings. New types may be added by application developers without modifying the core. Version incompatible wire changes with new type version and coordinated subject binding migration. Sealed draft types must not be changed under the same published version.
 
 ## Status, discovery and error details
 

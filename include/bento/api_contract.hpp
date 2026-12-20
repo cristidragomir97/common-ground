@@ -6,7 +6,7 @@
 #include <cstddef>
 #include <cstdint>
 
-namespace cg {
+namespace bento {
 // Wire message types are exclusively generated from DSDL.
 using NodeId = std::uint8_t;
 using DeviceId = std::uint8_t;
@@ -88,4 +88,4 @@ struct Console {
     std::size_t (*read)(void*, char*, std::size_t);
     std::size_t (*write)(void*, const char*, std::size_t);
 };
-} // namespace cg
+} // namespace bento

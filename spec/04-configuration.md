@@ -1,6 +1,6 @@
 # 04 — Local configuration and USB/stdio maintenance mode
 
-Provision each physical board directly through USB serial (or platform-provided local console). For a virtual node, read commands from stdin and publish terminal responses to stdout; diagnostic logs may use stderr. No configuration writes on CAN, no remote register provisioning, no mandatory YAML parser, no vendor-specific setup logic in Common Ground.
+Provision each physical board directly through USB serial (or platform-provided local console). For a virtual node, read commands from stdin and publish terminal responses to stdout; diagnostic logs may use stderr. No configuration writes on CAN, no remote register provisioning, no mandatory YAML parser, no vendor-specific setup logic in Bento.
 
 ## Maintenance lifecycle
 - Local terminal is usable after boot, even when node ID or network configuration is absent.
@@ -30,7 +30,7 @@ exit
 reboot
 ```
 
-Names and commands are proposed SDK conventions, not a wire protocol. Device IDs, names, profiles and capabilities are registered by application code; how servo IDs are assigned, motor hardware is calibrated or peripherals are discovered is entirely userspace. The convenience console may register custom commands such as `servo scan`, but Common Ground does not specify their behavior.
+Names and commands are proposed SDK conventions, not a wire protocol. Device IDs, names, profiles and capabilities are registered by application code; how servo IDs are assigned, motor hardware is calibrated or peripherals are discovered is entirely userspace. The convenience console may register custom commands such as `servo scan`, but Bento does not specify their behavior.
 
 Platform persists logical UUID, friendly name, local node ID, port bindings, optional backup controller, timing parameters and application-managed device configuration. Hardware UID is independent and persistent across logical reconfiguration. Never persist output targets, active state or current authority. No mandatory remotely writable configuration or central server.
 

@@ -3,18 +3,18 @@
  * Bounded C++ node, device registry and typed subjects.
  */
 #pragma once
-#include <cg/subjects.hpp>
-#include <cg/runtime.hpp>
-#include <cg/transport.hpp>
+#include <bento/subjects.hpp>
+#include <bento/runtime.hpp>
+#include <bento/transport.hpp>
 #include <array>
 #include <cstring>
 #include <type_traits>
 
-namespace cg {
+namespace bento {
 /** Device profiles encoded by the generated DeviceDescriptor type. */
 enum class Profile : std::uint8_t { Motor=1, Imu, Battery, Power, Io };
 /** Wire descriptor with an inline name of at most 48 bytes. */
-using Descriptor = commonground_node_DeviceDescriptor_0_1;
+using Descriptor = bento_node_DeviceDescriptor_0_1;
 
 /**
  * Fixed-storage descriptor table, enumerated in insertion order.
@@ -70,7 +70,7 @@ struct Filter {
 
 /**
  * Non-owning typed handle. Copies share the node’s transfer-ID counter.
- * @tparam T Generated subject type, such as cg::msg::ImuState.
+ * @tparam T Generated subject type, such as bento::msg::ImuState.
  */
 template<class T> class Publisher {
     Transport* bus_;
@@ -129,11 +129,15 @@ class Node {
     std::array<Stream,Publishers> streams_{};
     std::size_t listening_ = 0, publishing_ = 0;
     bool started_ = false;
+    Transport::Handler service_ = nullptr;
+    void* service_context_ = nullptr;
     bool motor_commands_ = false, io_commands_ = false;
     Microseconds now() const { return platform_.now(platform_.context); }
 
     static bool receive(void* p, const CanardRxTransfer& rx) {
         auto& node = *static_cast<Node*>(p);
+        if (rx.metadata.transfer_kind != CanardTransferKindMessage)
+            return node.service_ && node.service_(node.service_context_,rx);
         const auto src = rx.metadata.remote_node_id;
         if (src == Runtime::nobody) return true;
         for (std::size_t i=0; i<node.listening_; ++i) {
@@ -235,6 +239,11 @@ public:
          void* arena, std::size_t bytes, std::size_t frames)
         : platform_(platform), config_(config), bus(config.node,arena,bytes,frames),
           runtime(platform,hooks,config) {}
+    /** Route subscribed RPC transfers separately from subject listeners. */
+    void services(Transport::Handler handler, void* context) {
+        service_ = handler;
+        service_context_ = context;
+    }
     /** Borrow the local descriptor table. */
     const Registry<Devices>& devices() const { return registry_; }
     /** Register a device before begin(). See Registry::add() for constraints. */

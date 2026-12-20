@@ -1,0 +1,11 @@
+{
+  "type": "motor_bank", "name": "Motor bank", "icon": "motor",
+  "entrypoint": "virtual_nodes.motor", "preview": "motor_bank",
+  "description": "Position and velocity controlled motors",
+  "defaults": {
+    "node_id": 21, "name": "Arm", "publish_rate_hz": 100,
+    "motor_count": 6, "devices": [], "modes": ["position", "velocity"],
+    "max_velocity": 8, "max_acceleration": 20, "position_limits": [-6.28, 6.28],
+    "response_time": 0.1, "load": 0.2, "encoder_noise": 0, "watchdog_ms": 250, "startup_ms": 15000
+  }
+}
